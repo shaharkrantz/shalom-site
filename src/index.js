@@ -45,7 +45,7 @@ const KORACH_ITEMS = [
 const KORACH_WORDS = KORACH_ITEMS.map((item) => item.word);
 
 function isKorachTopic(topic) {
-  const normalized = topic.toLocaleLowerCase("he").replace(/[\\s׳״'"-]/g, "");
+  const normalized = topic.toLocaleLowerCase("he").replace(/[\s׳״'"-]/g, "");
   return normalized === "קורח" || normalized === "קרח" ||
     normalized === "פרשתקורח" || normalized === "פרשתקרח";
 }
