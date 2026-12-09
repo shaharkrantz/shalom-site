@@ -28,6 +28,8 @@ body{margin:0;background:linear-gradient(145deg,#e9f5ff,#fff4d5);color:var(--ink
 .cell:hover{background:#f4f7ff}.cell.marked{background:var(--mint);border-color:#58a679;color:#145b34;box-shadow:inset 0 0 0 2px #a9dfbd}
 .progress{text-align:center;margin:12px 0 0;color:#52617a;font-weight:bold}.fine{font-size:.9rem;color:#53617a}
 .footer{text-align:center;color:#52617a;font-size:.9rem;margin-top:22px}
+.questions-panel[hidden]{display:none}.question-list{display:grid;gap:9px}.question-item{background:#f0f4ff;border-radius:12px;padding:12px 14px}.question-item summary{font-weight:bold;cursor:pointer}.question-answer{margin:8px 0 0;color:#17643b;font-weight:bold}.questions-instruction{color:#53617a}
+@media print{body.print-questions .hero,body.print-questions .rules,body.print-questions .panel:not(.questions-panel),body.print-questions .footer{display:none!important}body.print-questions .questions-panel{display:block!important;box-shadow:none;border:0}body.print-questions .questions-panel>h2{display:block!important}body.print-questions .questions-instruction{display:block!important}.question-item{border-bottom:1px solid #bbb;border-radius:0;padding:4mm 0}.question-item summary{font-weight:bold}.question-answer{display:block!important}}
 @media(max-width:560px){.wrap{padding:13px 9px 32px}.panel{padding:15px}.grid{gap:4px}.cell{min-height:68px;padding:4px;border-radius:8px;font-size:.76rem}.board-card{padding:10px}.controls{align-items:stretch}.controls>*{flex:1}.controls label{min-width:145px}}
 @page{size:A4;margin:12mm}
 @media print{body{background:white;color:#111}.wrap{max-width:none;padding:0}.hero,.rules,.controls,.fine,.footer,.panel>h2,.status,.progress{display:none!important}.panel{box-shadow:none;border:0;padding:0;margin:0}.board-card{max-width:none;width:100%;padding:4mm;border:1px solid #aaa;border-radius:0;margin:0 auto 4mm;break-inside:avoid;page-break-inside:avoid}.board-card.active{display:block}.board-title{font-size:15pt;margin:0 0 3mm;color:#111}.grid{gap:2mm}.cell{min-height:26mm;border:1px solid #555;border-radius:0;font-size:11pt;padding:2mm;color:#111;box-shadow:none!important;background:white!important}}
@@ -65,6 +67,12 @@ body{margin:0;background:linear-gradient(145deg,#e9f5ff,#fff4d5);color:var(--ink
 <div id="status" class="status" role="status" aria-live="polite"></div>
 <div id="boardList"></div>
 <p id="progress" class="progress"></p>
+<section class="panel questions-panel" id="questionPanel" hidden>
+<h2>שאלות רמז למושגי הבינגו</h2>
+<p class="questions-instruction">המנחה מקריא שאלה. מי שמוצא בלוח את המושג שהוא התשובה מסמן אותו. לחצו על שאלה כדי לגלות את התשובה.</p>
+<div class="controls"><button class="action" id="printQuestions" type="button">הדפסת השאלות והתשובות</button></div>
+<div class="question-list" id="questionList"></div>
+</section>
 </section>
 <p class="footer">בהצלחה! 🏆</p>
 </main>
@@ -81,6 +89,25 @@ for(let i=1;i<=50;i++){
   option.textContent=i+" שחקנים";
   if(i===8) option.selected=true;
   countSelect.append(option);
+}
+function renderQuestionList(questions){
+  const panel=$("#questionPanel");
+  const list=$("#questionList");
+  list.replaceChildren();
+  if(!Array.isArray(questions)||questions.length===0){panel.hidden=true;return;}
+  questions.forEach((item,index)=>{
+    if(typeof item?.question!=="string"||typeof item?.word!=="string")return;
+    const detail=document.createElement("details");
+    detail.className="question-item";
+    const summary=document.createElement("summary");
+    summary.textContent="שאלה "+(index+1)+": "+item.question;
+    const answer=document.createElement("p");
+    answer.className="question-answer";
+    answer.textContent="תשובה: "+item.word;
+    detail.append(summary,answer);
+    list.append(detail);
+  });
+  panel.hidden=list.childElementCount===0;
 }
 function setStatus(message,isError=false){
   const status=$("#status");
@@ -125,7 +152,7 @@ function showPlayer(){
   });
   updateProgress(player);
 }
-function renderBoards(topic,words,players){
+function renderBoards(topic,words,players,questions=[]){
   const signatures=new Set();
   boardList.replaceChildren();
   marks.clear();
@@ -170,6 +197,7 @@ function renderBoards(topic,words,players){
   $("#downloadAll").textContent="הורדת כל "+players+" הלוחות כקובץ";
   boardPicker.value="1";
   updateProgress(1);
+  renderQuestionList(questions);
 }
 async function generateBoards(){
   if(generating)return;
@@ -178,6 +206,7 @@ async function generateBoards(){
   if(topic.length<2){setStatus("כתבו נושא באורך של לפחות שתי אותיות.",true);return;}
   generating=true;
   $("#generate").disabled=true;
+  $("#questionPanel").hidden=true;
   $("#generate").textContent="מכינים עם הבינה המלאכותית…";
   setStatus("הבינה המלאכותית מכינה מילים על "+topic+"…");
   try{
@@ -189,7 +218,7 @@ async function generateBoards(){
     const data=await response.json();
     if(!response.ok)throw new Error(data.error||"לא הצלחנו להכין את הבינגו. נסו שוב.");
     if(!Array.isArray(data.words)||data.words.length<20)throw new Error("התקבלו מעט מדי מילים. נסו שוב.");
-    renderBoards(data.topic||topic,data.words,players);
+    renderBoards(data.topic||topic,data.words,players,data.questions);
     setStatus("הנה "+players+" לוחות שונים בנושא "+(data.topic||topic)+".");
   }catch(error){
     setStatus(error.message||"לא הצלחנו להתחבר לבינה המלאכותית. בדקו את החיבור ונסו שוב.",true);
@@ -233,6 +262,7 @@ function downloadAllBoards(){
   setStatus("הקובץ הורד. פתחו אותו ולחצו על ״הדפסת כל הלוחות״.");
 }
 $("#generate").addEventListener("click",generateBoards);
+$("#printQuestions").addEventListener("click",()=>print("print-questions"));
 $("#topic").addEventListener("keydown",event=>{if(event.key==="Enter")generateBoards()});
 boardPicker.addEventListener("change",showPlayer);
 $("#printOne").addEventListener("click",()=>print("print-one"));
