@@ -103,7 +103,7 @@ function renderQuestionList(questions){
     summary.textContent="שאלה "+(index+1)+": "+item.question;
     const answer=document.createElement("p");
     answer.className="question-answer";
-    answer.textContent="תשובה: "+item.word;
+    answer.textContent="תשובה: "+(item.answer||item.word);
     detail.append(summary,answer);
     list.append(detail);
   });
