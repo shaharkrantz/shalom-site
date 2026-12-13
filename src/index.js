@@ -76,16 +76,20 @@ const CHUKAT_ITEMS = [
 ];
 const CHUKAT_WORDS = CHUKAT_ITEMS.map((item) => item.word);
 
+function normalizeTopic(topic) {
+  return topic.toLocaleLowerCase("he")
+    .replace(/[\u0591-\u05C7]/g, "")
+    .replace(/[^\p{L}\p{N}]/gu, "");
+}
+
 function isChukatTopic(topic) {
-  const normalized = topic.toLocaleLowerCase("he").replace(/[\s׳״'"-]/g, "");
-  return normalized === "חוקת" || normalized === "חקת" ||
-    normalized === "פרשתחוקת" || normalized === "פרשתחקת";
+  const normalized = normalizeTopic(topic);
+  return normalized.includes("חוקת") || normalized.includes("חקת");
 }
 
 function isKorachTopic(topic) {
-  const normalized = topic.toLocaleLowerCase("he").replace(/[\s׳״'"-]/g, "");
-  return normalized === "קורח" || normalized === "קרח" ||
-    normalized === "פרשתקורח" || normalized === "פרשתקרח";
+  const normalized = normalizeTopic(topic);
+  return normalized.includes("קורח") || normalized.includes("קרח");
 }
 
 function json(data, status = 200) {
@@ -202,7 +206,7 @@ export default {
         messages: [
           {
             role: "system",
-            content: "אתה מכין משחק בינגו בעברית לילדים בני 8 ו-10. התאם כל פריט לנושא המסוים; בסיפור או בפרשה השתמש רק בפרטים ששייכים אליהם. צור בדיוק 24 זוגות שונים. לכל זוג צור word כמושג קצר ללוח, question כשאלת רמז ברורה שהתשובה לה היא המושג, ו-answer כהסבר ברור לילדים במשפט קצר אחד שמוסיף עובדה מדויקת. אל תכתוב תשובה שהיא רק חזרה על המילה. שמור על תשובות באורך 25 עד 180 תווים. כתוב בעברית פשוטה, אל תמציא עובדות. החזר JSON בלבד עם מערך items, ובכל איבר השדות word, question ו-answer.",
+            content: "אתה מכין משחק בינגו בעברית לילדים בני 8 ו-10. התאם כל פריט לנושא המסוים; בסיפור או בפרשה השתמש רק בפרטים ששייכים אליהם. צור 22 פריטים שונים בנושא, כדי שיהיו לפחות 18 פריטים תקינים. לכל פריט החזר word כמושג קצר ללוח, question כרמז ברור שהתשובה לו היא המושג, ו-answer כהסבר עובדתי ופשוט לילדים במשפט אחד או שניים. שמור על רמזים ותשובות קצרים ומדויקים, בעברית פשוטה. בפרשה, השתמש רק בפרטים מהפרשה שביקשו. החזר JSON בלבד במבנה {"items":[{"word":"...","question":"...","answer":"..."}]}.",
           },
           {
             role: "user",
@@ -216,23 +220,23 @@ export default {
       });
 
       const parsed = parseModelResponse(result);
-      const rawItems = Array.isArray(parsed.items) ? parsed.items : Array.isArray(parsed.questions) ? parsed.questions : [];
+      const rawItems = Array.isArray(parsed.items) ? parsed.items : Array.isArray(parsed.questions) ? parsed.questions : Array.isArray(parsed.words) ? parsed.words : Array.isArray(parsed.results) ? parsed.results : [];
       const seen = new Set();
       const items = [];
       for (const item of rawItems) {
-        const wordValue = typeof item === "string" ? item : item?.word ?? item?.term ?? item?.answer;
-        const questionValue = typeof item === "object" && item !== null ? item.question ?? item.clue : null;
-        const answerValue = typeof item === "object" && item !== null ? item.answer ?? item.explanation : null;
+        const wordValue = typeof item === "string" ? item : item?.word ?? item?.term ?? item?.concept ?? item?.name;
+        const questionValue = typeof item === "object" && item !== null ? item.question ?? item.clue ?? item.hint : null;
+        const answerValue = typeof item === "object" && item !== null ? item.answer ?? item.explanation ?? item.description ?? item.definition ?? item.fact : null;
         if (typeof wordValue !== "string" || typeof questionValue !== "string" || typeof answerValue !== "string") continue;
         const word = wordValue.trim().replace(/\s+/g, " ");
         const question = questionValue.trim().replace(/\s+/g, " ");
         const answer = answerValue.trim().replace(/\s+/g, " ");
         const key = word.toLocaleLowerCase("he");
-        if (word.length < 2 || word.length > 48 || question.length < 8 || question.length > 180 || answer.length < 18 || answer.length > 300 || seen.has(key)) continue;
+        if (word.length < 2 || word.length > 48 || question.length < 8 || question.length > 220 || answer.length < 8 || answer.length > 360 || seen.has(key)) continue;
         seen.add(key);
         items.push({ word, question, answer });
       }
-      if (items.length < 20) throw new Error("AI returned fewer than 20 usable word-question pairs");
+      if (items.length < 18) throw new Error("AI returned fewer than 18 usable word-question pairs");
       const questions = items.slice(0, 40);
       return json({ topic, words: questions.map((item) => item.word), questions, players });
     } catch (error) {
