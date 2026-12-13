@@ -110,12 +110,10 @@ function renderQuestionList(questions){
   if(!Array.isArray(questions)||questions.length===0){panel.hidden=true;return;}
   questions.forEach((item,index)=>{
     if(typeof item?.question!=="string"||typeof item?.word!=="string")return;
-    const detail=document.createElement("details");
-    detail.className="question-item";
-    const summary=document.createElement("summary");
-    summary.textContent="שאלה "+(index+1)+": "+item.question+" ("+shortAnswer(item.word)+")";
-    detail.append(summary);
-    list.append(detail);
+    const row=document.createElement("div");
+    row.className="question-item";
+    row.textContent="שאלה "+(index+1)+": "+item.question+" ("+shortAnswer(item.word)+")";
+    list.append(row);
   });
   panel.hidden=list.childElementCount===0;
 }
