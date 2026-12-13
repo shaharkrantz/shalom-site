@@ -100,11 +100,8 @@ function renderQuestionList(questions){
     const detail=document.createElement("details");
     detail.className="question-item";
     const summary=document.createElement("summary");
-    summary.textContent="שאלה "+(index+1)+": "+item.question;
-    const answer=document.createElement("p");
-    answer.className="question-answer";
-    answer.textContent="תשובה: "+(item.answer||item.word);
-    detail.append(summary,answer);
+    summary.textContent="שאלה "+(index+1)+": "+item.question+" ("+item.word+")";
+    detail.append(summary);
     list.append(detail);
   });
   panel.hidden=list.childElementCount===0;
