@@ -217,7 +217,7 @@ async function generateBoards(){
     });
     const data=await response.json();
     if(!response.ok)throw new Error(data.error||"לא הצלחנו להכין את הבינגו. נסו שוב.");
-    if(!Array.isArray(data.words)||data.words.length<20)throw new Error("התקבלו מעט מדי מילים. נסו שוב.");
+    if(!Array.isArray(data.words)||data.words.length<18)throw new Error("התקבלו מעט מדי מילים. נסו שוב.");
     renderBoards(data.topic||topic,data.words,players,data.questions);
     setStatus("הנה "+players+" לוחות שונים בנושא "+(data.topic||topic)+".");
   }catch(error){
