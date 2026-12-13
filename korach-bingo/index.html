@@ -90,6 +90,19 @@ for(let i=1;i<=50;i++){
   if(i===8) option.selected=true;
   countSelect.append(option);
 }
+function shortAnswer(word){
+  const shorter={
+    "אהרן עוצר את המגפה":"אהרן",
+    "מאתיים וחמישים איש":"250 איש",
+    "מעשר מן המעשר":"מעשר נוסף",
+    "אלעזר בן אהרן":"אלעזר",
+    "פתח אוהל מועד":"אוהל מועד",
+    "טמא שבעה ימים":"שבעה ימים",
+    "היום השלישי":"יום שלישי",
+    "היום השביעי":"יום שביעי"
+  };
+  return shorter[word]||word.trim().split(/\\s+/).slice(0,2).join(" ");
+}
 function renderQuestionList(questions){
   const panel=$("#questionPanel");
   const list=$("#questionList");
@@ -100,7 +113,7 @@ function renderQuestionList(questions){
     const detail=document.createElement("details");
     detail.className="question-item";
     const summary=document.createElement("summary");
-    summary.textContent="שאלה "+(index+1)+": "+item.question+" ("+item.word+")";
+    summary.textContent="שאלה "+(index+1)+": "+item.question+" ("+shortAnswer(item.word)+")";
     detail.append(summary);
     list.append(detail);
   });
