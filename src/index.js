@@ -77,7 +77,7 @@ const CHUKAT_ITEMS = [
 const CHUKAT_WORDS = CHUKAT_ITEMS.map((item) => item.word);
 
 function isChukatTopic(topic) {
-  const normalized = topic.toLocaleLowerCase("he").replace(/[\\s׳״'"-]/g, "");
+  const normalized = topic.toLocaleLowerCase("he").replace(/[\s׳״'"-]/g, "");
   return normalized === "חוקת" || normalized === "חקת" ||
     normalized === "פרשתחוקת" || normalized === "פרשתחקת";
 }
