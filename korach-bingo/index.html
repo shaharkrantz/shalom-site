@@ -101,7 +101,7 @@ function shortAnswer(word){
     "היום השלישי":"יום שלישי",
     "היום השביעי":"יום שביעי"
   };
-  return shorter[word]||word.trim().split(/\\s+/).slice(0,2).join(" ");
+  return shorter[word]||word.trim().split(/\s+/).slice(0,2).join(" ");
 }
 function renderQuestionList(questions){
   const panel=$("#questionPanel");
