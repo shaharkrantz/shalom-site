@@ -71,7 +71,7 @@ body{margin:0;background:linear-gradient(145deg,#e9f5ff,#fff4d5);color:var(--ink
 <section class="panel questions-panel" id="questionPanel" hidden>
 <h2>שאלות רמז למושגי הבינגו</h2>
 <p class="questions-instruction">המנחה מקריא שאלה. מי שמוצא בלוח את המושג שהוא התשובה מסמן אותו. לחצו על שאלה כדי לגלות את התשובה.</p>
-<div class="controls"><button class="action" id="printQuestions" type="button">הדפסת השאלות והתשובות</button></div>
+<div class="controls"><button class="action" id="printQuestions" type="button">הדפסת השאלות והתשובות</button><button class="action" id="downloadQuestions" type="button" disabled>הורדת השאלות והתשובות כקובץ</button></div>
 <div class="question-list" id="questionList"></div>
 </section>
 </section>
@@ -83,6 +83,7 @@ const countSelect=$("#playerCount");
 const boardPicker=$("#boardPicker");
 const boardList=$("#boardList");
 const marks=new Map();
+let currentQuestions=[];
 let generating=false;
 for(let i=1;i<=50;i++){
   const option=document.createElement("option");
@@ -108,15 +109,22 @@ function renderQuestionList(questions){
   const panel=$("#questionPanel");
   const list=$("#questionList");
   list.replaceChildren();
-  if(!Array.isArray(questions)||questions.length===0){panel.hidden=true;return;}
-  questions.forEach((item,index)=>{
-    if(typeof item?.question!=="string"||typeof item?.word!=="string")return;
-    const row=document.createElement("div");
+  currentQuestions=Array.isArray(questions)
+    ? questions.filter(item=>typeof item?.question==="string"&&typeof item?.word==="string")
+    : [];
+  currentQuestions.forEach((item,index)=>{
+    const row=document.createElement("details");
     row.className="question-item";
-    row.textContent="שאלה "+(index+1)+": "+item.question+" ("+shortAnswer(item.word)+")";
+    const prompt=document.createElement("summary");
+    prompt.textContent="שאלה "+(index+1)+": "+item.question;
+    const answer=document.createElement("div");
+    answer.className="question-answer";
+    answer.textContent="תשובה: "+(typeof item.answer==="string"&&item.answer.trim()?item.answer:shortAnswer(item.word));
+    row.append(prompt,answer);
     list.append(row);
   });
   panel.hidden=list.childElementCount===0;
+  $("#downloadQuestions").disabled=currentQuestions.length===0;
 }
 function setStatus(message,isError=false){
   const status=$("#status");
@@ -246,6 +254,29 @@ function print(mode){
 function escapeHtml(value){
   return String(value).replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
 }
+function downloadQuestionsFile(){
+  if(!currentQuestions.length)return;
+  const topic=$("#topic").value.trim()||"בינגו";
+  const rows=currentQuestions.map((item,index)=>{
+    const question=escapeHtml(item.question);
+    const answer=escapeHtml(typeof item.answer==="string"&&item.answer.trim()?item.answer:shortAnswer(item.word));
+    return '<article class="qa"><h2>שאלה '+(index+1)+'</h2><p class="question">'+question+'</p><p class="answer"><strong>תשובה:</strong> '+answer+'</p></article>';
+  }).join("");
+  const html='<!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>שאלות ותשובות — '+escapeHtml(topic)+'</title><style>'+
+    'body{font-family:Arial,sans-serif;color:#111;margin:0;padding:14mm}.top{text-align:center;margin-bottom:10mm}.top button{font:bold 14pt Arial;padding:10px 18px}.qa{border-bottom:1px solid #aaa;padding:4mm 0;break-inside:avoid;page-break-inside:avoid}.qa h2{font-size:13pt;margin:0 0 2mm}.question{font-weight:bold;margin:0 0 2mm}.answer{margin:0;line-height:1.5}@page{size:A4;margin:12mm}@media print{body{padding:0}.top button{display:none}.qa{padding:3mm 0}}'+
+    '</style></head><body><header class="top"><h1>שאלות ותשובות — '+escapeHtml(topic)+'</h1><button onclick="window.print()">הדפסת כל השאלות והתשובות</button><p>הקובץ כולל '+currentQuestions.length+' שאלות ותשובות מלאות.</p></header>'+rows+'</body></html>';
+  const blob=new Blob([html],{type:"text/html;charset=utf-8"});
+  const url=URL.createObjectURL(blob);
+  const link=document.createElement("a");
+  const slug=topic.replace(/[^A-Za-z0-9א-ת]+/g,"-").replace(/^-|-$/g,"")||"bingo";
+  link.href=url;
+  link.download="bingo-"+slug+"-questions-answers.html";
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),30000);
+  setStatus("קובץ השאלות והתשובות הורד. פתחו אותו ולחצו על כפתור ההדפסה.");
+}
 function downloadAllBoards(){
   const cards=[...boardList.querySelectorAll(".board-card")];
   if(!cards.length)return;
@@ -271,7 +302,11 @@ function downloadAllBoards(){
   setStatus("הקובץ הורד. פתחו אותו ולחצו על ״הדפסת כל הלוחות״.");
 }
 $("#generate").addEventListener("click",generateBoards);
-$("#printQuestions").addEventListener("click",()=>print("print-questions"));
+$("#printQuestions").addEventListener("click",()=>{
+  document.querySelectorAll("#questionList details").forEach(row=>row.open=true);
+  print("print-questions");
+});
+$("#downloadQuestions").addEventListener("click",downloadQuestionsFile);
 $("#topic").addEventListener("keydown",event=>{if(event.key==="Enter")generateBoards()});
 boardPicker.addEventListener("change",showPlayer);
 $("#printOne").addEventListener("click",()=>print("print-one"));
