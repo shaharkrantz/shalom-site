@@ -207,6 +207,7 @@ function renderBoards(topic,words,players,questions=[]){
   $("#downloadAll").disabled=false;
   $("#printAll").textContent="הדפסת כל "+players+" הלוחות";
   $("#downloadAll").textContent="הורדת כל "+players+" הלוחות כקובץ";
+  $("#downloadQuestions").textContent="הורדת כל "+players+" הלוחות והשאלות והתשובות כקובץ";
   boardPicker.value="1";
   updateProgress(1);
   renderQuestionList(questions);
