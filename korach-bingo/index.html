@@ -256,9 +256,8 @@ function downloadQuestionsFile(){
   if(!cards.length)return;
   const topic=$("#topic").value.trim()||"בינגו";
   const rows=currentQuestions.map((item,index)=>{
-    const prompt=escapeHtml("שאלה "+(index+1)+": "+item.question);
-    const answer=escapeHtml(item.answer||shortAnswer(item.word));
-    return '<article class="qa"><p class="question">'+prompt+'</p><p class="answer"><strong>תשובה: '+escapeHtml(shortAnswer(item.word))+'</strong> — '+answer+'</p></article>';
+    const prompt=escapeHtml("שאלה "+(index+1)+": "+item.question+" ("+shortAnswer(item.word)+")");
+    return '<article class="qa"><p class="question">'+prompt+'</p></article>';
   }).join("");
   const boardMarkup=cards.map(card=>{
     const title=escapeHtml(card.querySelector(".board-title").textContent);
