@@ -71,7 +71,7 @@ body{margin:0;background:linear-gradient(145deg,#e9f5ff,#fff4d5);color:var(--ink
 <section class="panel questions-panel" id="questionPanel" hidden>
 <h2>שאלות רמז למושגי הבינגו</h2>
 <p class="questions-instruction">המנחה מקריא את השאלה. התשובה הקצרה מופיעה בסוגריים בסוף, והמילה המתאימה מסומנת בלוח.</p>
-<div class="controls"><button class="action" id="printQuestions" type="button">הדפסת השאלות והתשובות</button><button class="action" id="downloadQuestions" type="button" disabled>הורדת כל השאלות והתשובות כקובץ</button></div>
+<div class="controls"><button class="action" id="printQuestions" type="button">הדפסת השאלות והתשובות</button><button class="action" id="downloadQuestions" type="button" disabled>הורדת כל השאלות והתשובות כקובץ</button><button class="action" id="downloadBoardsFromAnswers" type="button" disabled>הורדת כל הלוחות כקובץ</button></div>
 <div class="question-list" id="questionList"></div>
 </section>
 </section>
@@ -208,6 +208,8 @@ function renderBoards(topic,words,players,questions=[]){
   $("#printAll").textContent="הדפסת כל "+players+" הלוחות";
   $("#downloadAll").textContent="הורדת כל "+players+" הלוחות כקובץ";
   $("#downloadQuestions").textContent="הורדת כל "+players+" הלוחות והשאלות והתשובות כקובץ";
+  $("#downloadBoardsFromAnswers").textContent="הורדת כל "+players+" הלוחות כקובץ";
+  $("#downloadBoardsFromAnswers").disabled=false;
   boardPicker.value="1";
   updateProgress(1);
   renderQuestionList(questions);
@@ -311,6 +313,7 @@ boardPicker.addEventListener("change",showPlayer);
 $("#printOne").addEventListener("click",()=>print("print-one"));
 $("#printAll").addEventListener("click",()=>print("print-all"));
 $("#downloadAll").addEventListener("click",downloadAllBoards);
+$("#downloadBoardsFromAnswers").addEventListener("click",downloadAllBoards);
 </script>
 </body>
 </html>
